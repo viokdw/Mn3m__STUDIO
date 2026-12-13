@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MN3M STUDIO | MN3M PHOTOGRAPHER — نظام الحجز والباقات</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts for Arabic & English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: "#0A0C0B",
+            emeraldRoyal: "#0E1F1B",
+            walnutWarm: "#1C1613",
+            champagneGold: "#E2C185",
+            ivoryPearl: "#FAF6EE"
+          },
+          fontFamily: {
+            arabic: ["Cairo", "Amiri", "sans-serif"],
+            calligraphy: ["Aref Ruqaa", "Amiri", "Cairo", "serif"],
+            editorial: ["Amiri", "Cairo", "serif"],
+            latin: ["Plus Jakarta Sans", "Cairo", "sans-serif"],
+            englishDisplay: ["Cormorant Garamond", "Plus Jakarta Sans", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base reset & readable typography spacing */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Cairo", "Amiri", sans-serif;
+      background-color: #0A0C0B;
+      color: #FAF6EE;
+      overflow-x: hidden;
+      min-height: 100vh;
+      letter-spacing: 0;
+      word-spacing: 0.15em;
+      line-height: 1.95;
+    }
+
+    body[dir="ltr"] {
+      font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+      letter-spacing: 0.012em;
+      word-spacing: 0.06em;
+      line-height: 1.85;
+    }
+
+    .arabic-script-title {
+      font-family: "Aref Ruqaa", "Amiri", "Cairo", serif;
+      letter-spacing: normal;
+      word-spacing: 0.16em;
+      line-height: 1.92;
+      font-feature-settings: "kern" 1;
+    }
+
+    .arabic-editorial-quote {
+      font-family: "Amiri", "Cairo", serif;
+      letter-spacing: normal;
+      word-spacing: 0.15em;
+      line-height: 2.02;
+      font-feature-settings: "kern" 1;
+    }
+
+    .english-refined-title {
+      font-family: "Cormorant Garamond", "Plus Jakarta Sans", serif;
+      line-height: 1.32;
+      letter-spacing: 0.02em;
+      word-spacing: 0.08em;
+    }
+
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    li,
+    p,
+    h1,
+    h2,
+    h3,
+    h4 {
+      letter-spacing: normal;
+    }
+
+    body[dir="ltr"] button,
+    body[dir="ltr"] input,
+    body[dir="ltr"] select,
+    body[dir="ltr"] textarea,
+    body[dir="ltr"] label,
+    body[dir="ltr"] li,
+    body[dir="ltr"] p,
+    body[dir="ltr"] h1,
+    body[dir="ltr"] h2,
+    body[dir="ltr"] h3,
+    body[dir="ltr"] h4 {
+      letter-spacing: 0.01em;
+    }
+
+    /* Full-bleed continuous downward-scrolling background strip */
+    .cinema-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: linear-gradient(135deg, #0A0C0B 0%, #0E1F1B 52%, #1C1613 100%);
+    }
+
+    .cinema-scroll-track {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+      width: 100%;
+      animation: bridalDownwardScroll 62s linear infinite;
+      will-change: transform;
+    }
+
+    @media (min-width: 768px) {
+      .cinema-scroll-track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.15rem;
+        padding: 1.15rem;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .cinema-scroll-track {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1.25rem;
+        padding: 1.25rem;
+      }
+    }
+
+    @keyframes bridalDownwardScroll {
+      0% {
+        transform: translateY(-50%);
+      }
+      100% {
+        transform: translateY(0%);
+      }
+    }
+
+    .bridal-bg-card {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      border: 1px solid rgba(226, 193, 133, 0.28);
+      background: rgba(10, 12, 11, 0.56);
+      opacity: 0.44;
+      filter: saturate(0.84) contrast(1.05) brightness(0.78);
+    }
+
+    .bridal-bg-card svg,
+    .bridal-bg-card canvas,
+    .bridal-bg-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    /* Soft shaded vignette scrim */
+    .cinema-gradient-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(10, 12, 11, 0.34) 0%, rgba(14, 31, 27, 0.58) 58%, rgba(10, 12, 11, 0.84) 100%),
+        linear-gradient(135deg, rgba(10, 12, 11, 0.58) 0%, rgba(14, 31, 27, 0.5) 52%, rgba(28, 22, 19, 0.68) 100%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Translucent glassmorphic card */
+    .glass-luxury-card {
+      background: linear-gradient(155deg, rgba(14, 31, 27, 0.7) 0%, rgba(10, 12, 11, 0.78) 52%, rgba(28, 22, 19, 0.74) 100%);
+      border: 1px solid rgba(226, 193, 133, 0.42);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(250, 246, 238, 0.08);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-luxury-card:hover {
+      border-color: rgba(226, 193, 133, 0.72);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), 0 0 24px rgba(226, 193, 133, 0.12), inset 0 1px 0 rgba(250, 246, 238, 0.12);
+    }
+
+    .selected-card-ring {
+      border-color: #E2C185 !important;
+      box-shadow: 0 0 0 1.5px rgba(226, 193, 133, 0.85), 0 24px 56px rgba(226, 193, 133, 0.24) !important;
+      background: linear-gradient(155deg, rgba(28, 22, 19, 0.8) 0%, rgba(14, 31, 27, 0.74) 100%) !important;
+    }
+
+    .gold-cta-btn {
+      background: linear-gradient(135deg, #EAD09B 0%, #E2C185 55%, #C69E57 100%);
+      color: #0A0C0B;
+      font-weight: 800;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 10px 26px rgba(226, 193, 133, 0.28);
+    }
+
+    .gold-cta-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 32px rgba(226, 193, 133, 0.4);
+    }
+
+    .gold-cta-btn:active {
+      transform: translateY(0);
+    }
+
+    .page-view {
+      display: none;
+      animation: pageFadeIn 0.3s ease;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .luxury-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 0.4rem;
+      border: 1.5px solid rgba(226, 193, 133, 0.65);
+      background: rgba(10, 12, 11, 0.75);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .luxury-checkbox:checked {
+      background: linear-gradient(135deg, #EAD09B, #C69E57);
+      border-color: #FAF6EE;
+    }
+
+    .luxury-checkbox:checked::before {
+      content: "✓";
+      color: #0A0C0B;
+      font-weight: 900;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0C0B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(226, 193, 133, 0.42);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(226, 193, 133, 0.72);
+    }
+  </style>
+</head>
+<body class="selection:bg-champagneGold selection:text-obsidian">
+
+  <!-- Continuous Downward-Scrolling Bridal & Couple Background Strip -->
+  <div class="cinema-bg-layer" aria-hidden="true">
+    <div id="cinemaScrollTrack" class="cinema-scroll-track"></div>
+  </div>
+
+  <!-- Soft Shaded Vignette Overlay -->
+  <div class="cinema-gradient-overlay" aria-hidden="true"></div>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-shell min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-champagneGold/20 bg-obsidian/70 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Identity -->
+        <button
+          type="button"
+          onclick="navigateToPage('home')"
+          class="flex items-center gap-3 text-start group focus:outline-none"
+        >
+          <div class="w-10 h-10 rounded-full border border-champagneGold/65 bg-emeraldRoyal/80 flex items-center justify-center shadow">
+            <span class="font-latin font-extrabold text-xs tracking-wider text-champagneGold">M3</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-latin font-extrabold text-sm sm:text-base tracking-widest text-ivoryPearl group-hover:text-champagneGold transition">
+                MN3M STUDIO
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-latin font-bold tracking-wider bg-champagneGold/20 text-champagneGold border border-champagneGold/55">
+                ATELIER EDITION
+              </span>
+            </div>
+            <div class="font-latin text-[10px] sm:text-xs tracking-[0.2em] text-champagneGold/90">
+              MN3M PHOTOGRAPHER
+            </div>
+          </div>
+        </button>
+
+        <!-- 4-Page Navigation -->
+        <nav id="mainPageNav" aria-label="Page navigation" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-0.5">
+          <button
+            type="button"
+            data-nav-page="home"
+            onclick="navigateToPage('home')"
+            class="nav-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-champagneGold/30 text-ivoryPearl/90 hover:border-champagneGold hover:text-champagneGold transition whitespace-nowrap"
+          >
+            ١. الرئيسية والاتفاقية
+          </button>
+          <button
+            type="button"
+            data-nav-page="packages"
+            onclick="navigateToPage('packages')"
+            class="nav-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-champagneGold/30 text-ivoryPearl/90 hover:border-champagneGold hover:text-champagneGold transition whitespace-nowrap"
+          >
+            ٢. الباقات
+          </button>
+          <button
+            type="button"
+            data-nav-page="addons"
+            onclick="navigateToPage('addons')"
+            class="nav-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-champagneGold/30 text-ivoryPearl/90 hover:border-champagneGold hover:text-champagneGold transition whitespace-nowrap"
+          >
+            ٣. الطباعة والخدمات الفردية
+          </button>
+          <button
+            type="button"
+            data-nav-page="booking"
+            onclick="navigateToPage('booking')"
+            class="nav-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-champagneGold/30 text-ivoryPearl/90 hover:border-champagneGold hover:text-champagneGold transition whitespace-nowrap"
+          >
+            ٤. إتمام الحجز
+          </button>
+        </nav>
+
+        <!-- Bilingual Toggle & Ambient Piano Controls -->
+        <div class="flex items-center gap-2">
+          <button
+            id="langToggleBtn"
+            type="button"
+            onclick="toggleLanguage()"
+            aria-label="Switch language between Arabic and English"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-champagneGold/45 bg-obsidian/75 hover:bg-emeraldRoyal/85 text-champagneGold text-xs sm:text-sm font-bold transition shadow"
+          >
+            <span id="langToggleLabel">English</span>
+          </button>
+
+          <button
+            id="pianoToggleBtn"
+            type="button"
+            onclick="togglePianoAudio()"
+            aria-label="Toggle ambient piano music"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-full border border-champagneGold/45 bg-walnutWarm/80 hover:bg-emeraldRoyal/85 text-ivoryPearl text-xs sm:text-sm font-bold transition shadow"
+          >
+            <span id="pianoStatusIcon" class="text-base leading-none">🎹</span>
+            <span id="pianoStatusLabel">البيانو: يعمل</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-16 space-y-12">
+
+      <!-- PAGE 1: الرئيسية والاتفاقية -->
+      <section id="page-home" class="page-view is-active space-y-10">
+        <div class="glass-luxury-card rounded-3xl p-6 sm:p-10 lg:p-12 text-center space-y-5">
+          <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full border border-champagneGold/45 bg-obsidian/65 text-champagneGold text-xs sm:text-sm font-bold">
+            <span class="font-latin tracking-wider">MN3M STUDIO</span>
+            <span>•</span>
+            <span class="font-latin tracking-wider">MN3M PHOTOGRAPHER</span>
+          </div>
+
+          <div id="calligraphicSignature" class="font-calligraphy text-2xl sm:text-3xl text-champagneGold">
+            MN3M PHOTOGRAPHER
+          </div>
+
+          <h1 id="heroHeadline" class="arabic-script-title text-2xl sm:text-4xl md:text-[2.65rem] font-bold text-ivoryPearl max-w-4xl mx-auto">
+            نلتقط ما تراه العين.. ونحفظ ما يشعر به القلب.
+          </h1>
+
+          <p id="heroSubcopy" class="arabic-editorial-quote max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90">
+            نوثق لحظات الزفاف والخطوبة وكتب الكتاب والسيشنات بأسلوب تصوير واضح ودقيق وطباعة تبقى حاضرة في كل ذكرى.
+          </p>
+        </div>
+
+        <!-- 8 Booking Agreement Rules -->
+        <div class="glass-luxury-card rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-champagneGold/25 pb-4">
+            <div>
+              <span id="agreementEyebrow" class="text-xs font-extrabold tracking-[0.16em] text-champagneGold">اتفاقية الحجز</span>
+              <h2 id="agreementHeading" class="arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1">
+                اتفاقية وشروط الحجز
+              </h2>
+            </div>
+            <span id="agreementBadgeCount" class="text-xs font-bold text-champagneGold bg-obsidian/65 border border-champagneGold/35 px-4 py-1.5 rounded-full self-start sm:self-auto">
+              ٨ بنود أساسية
+            </span>
+          </div>
+
+          <ol id="agreementRulesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm"></ol>
+
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-champagneGold/20">
+            <p id="agreementFooterNote" class="text-sm text-ivoryPearl/85 leading-relaxed">
+              انتقل إلى صفحة الباقات لاختيار الباقة المناسبة لك ثم أضف خدمات الطباعة والخدمات الفردية.
+            </p>
+            <button
+              type="button"
+              onclick="navigateToPage('packages')"
+              class="gold-cta-btn px-7 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2.5 w-full sm:w-auto justify-center"
+            >
+              <span id="explorePackagesCtaText">استعراض الباقات</span>
+              <span class="dir-arrow">←</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: الباقات -->
+      <section id="page-packages" class="page-view space-y-12">
+        <div class="glass-luxury-card rounded-3xl p-6 sm:p-10 text-center space-y-3">
+          <span id="packagesEyebrow" class="inline-block px-4 py-1 rounded-full bg-obsidian/60 border border-champagneGold/35 text-xs font-extrabold tracking-[0.16em] text-champagneGold">الباقات</span>
+          <h2 id="packagesHeroTitle" class="arabic-script-title text-3xl sm:text-5xl font-bold text-ivoryPearl pt-1">
+            صورتك النهارده.. حكايتك للأبد.
+          </h2>
+          <p id="packagesHeroSubtitle" class="arabic-editorial-quote max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90">
+            اختر من بين باقات VIP وباقات التصوير للزفاف والخطوبة وكتب الكتاب.
+          </p>
+        </div>
+
+        <!-- VIP Packages -->
+        <div class="space-y-6">
+          <div>
+            <span id="vipEyebrow" class="text-xs font-extrabold tracking-[0.16em] text-champagneGold">VIP</span>
+            <h3 id="vipHeading" class="arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1">باقات VIP</h3>
+          </div>
+          <div id="vipPackagesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8"></div>
+        </div>
+
+        <!-- Core Packages -->
+        <div class="space-y-6">
+          <div>
+            <span id="coreEyebrow" class="text-xs font-extrabold tracking-[0.16em] text-champagneGold">الباقات الأساسية</span>
+            <h3 id="coreHeading" class="arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1">باقات الزفاف والخطوبة وكتب الكتاب</h3>
+          </div>
+          <div id="corePackagesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"></div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <div class="glass-luxury-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button
+            type="button"
+            onclick="navigateToPage('home')"
+            class="px-5 py-3 rounded-xl border border-champagneGold/35 text-ivoryPearl hover:border-champagneGold text-sm font-bold transition w-full sm:w-auto"
+          >
+            <span class="dir-arrow-back">→</span> <span id="pkgBackHomeBtn">الرئيسية والاتفاقية</span>
+          </button>
+          <div class="text-center">
+            <div id="pkgSelectedCaption" class="text-xs text-ivoryPearl/75">الباقة المختارة</div>
+            <div id="packagesPageSelectedLabel" class="text-sm font-extrabold text-champagneGold">لم يتم اختيار باقة بعد</div>
+          </div>
+          <button
+            type="button"
+            onclick="navigateToPage('addons')"
+            class="gold-cta-btn px-6 py-3 rounded-xl text-sm font-extrabold transition w-full sm:w-auto"
+          >
+            <span id="pkgNextAddonsBtn">الطباعة والخدمات الفردية</span> <span class="dir-arrow">←</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 3: الطباعة والخدمات الفردية -->
+      <section id="page-addons" class="page-view space-y-10">
+        <div class="glass-luxury-card rounded-3xl p-6 sm:p-10 text-center space-y-3">
+          <span id="addonsEyebrow" class="inline-block px-4 py-1 rounded-full bg-obsidian/60 border border-champagneGold/35 text-xs font-extrabold tracking-[0.16em] text-champagneGold">الطباعة والخدمات الفردية</span>
+          <h2 id="addonsHeroTitle" class="arabic-script-title text-3xl sm:text-4xl font-bold text-ivoryPearl pt-1">
+            الطباعة والخدمات الفردية
+          </h2>
+          <p id="addonsHeroSubtitle" class="arabic-editorial-quote max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90">
+            اختر خدمات الطباعة والألبومات والنسخ الرقمية أو التغطية الإعلامية الفردية لتُضاف مباشرة إلى الإجمالي.
+          </p>
+        </div>
+
+        <div id="addonsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"></div>
+
+        <!-- Outside Mansoura Transfer Toggle (+1000 EGP) on Page 3 -->
+        <div class="glass-luxury-card rounded-3xl p-6">
+          <label class="flex items-start gap-3.5 cursor-pointer">
+            <input
+              id="addonsOutsideMansouraCheckbox"
+              type="checkbox"
+              onchange="toggleOutsideMansoura(this.checked)"
+              class="luxury-checkbox mt-0.5"
+            />
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="addonsOutsideMansouraTitle" class="text-sm sm:text-base font-extrabold text-ivoryPearl">
+                  انتقال خارج المنصورة
+                </span>
+                <span id="addonsOutsideMansouraBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-champagneGold/20 text-champagneGold border border-champagneGold/45">
+                  +1000 جنيه
+                </span>
+              </div>
+              <p id="addonsOutsideMansouraDesc" class="text-xs sm:text-sm text-ivoryPearl/80 mt-1 leading-relaxed">
+                إضافة تكلفة انتقال خارج المنصورة بقيمة 1000 جنيه إلى إجمالي الحجز.
+              </p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Navigation Bar -->
+        <div class="glass-luxury-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button
+            type="button"
+            onclick="navigateToPage('packages')"
+            class="px-5 py-3 rounded-xl border border-champagneGold/35 text-ivoryPearl hover:border-champagneGold text-sm font-bold transition w-full sm:w-auto"
+          >
+            <span class="dir-arrow-back">→</span> <span id="addonsBackPackagesBtn">العودة للباقات</span>
+          </button>
+          <div class="text-center">
+            <div id="addonsTotalCaption" class="text-xs text-ivoryPearl/75">إجمالي الخدمات الفردية والطباعة</div>
+            <div id="addonsPageTotalLabel" class="text-sm font-extrabold text-champagneGold">0 خدمة — 0 جنيه</div>
+          </div>
+          <button
+            type="button"
+            onclick="navigateToPage('booking')"
+            class="gold-cta-btn px-6 py-3 rounded-xl text-sm font-extrabold transition w-full sm:w-auto"
+          >
+            <span id="addonsNextBookingBtn">إتمام الحجز</span> <span class="dir-arrow">←</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 4: إتمام الحجز -->
+      <section id="page-booking" class="page-view space-y-8">
+        <div class="glass-luxury-card rounded-3xl p-6 sm:p-10 text-center space-y-2">
+          <span id="bookingEyebrow" class="inline-block px-4 py-1 rounded-full bg-obsidian/60 border border-champagneGold/35 text-xs font-extrabold tracking-[0.16em] text-champagneGold">إتمام الحجز</span>
+          <h2 id="bookingHeroTitle" class="arabic-script-title text-3xl sm:text-4xl font-bold text-ivoryPearl pt-1">
+            إتمام الحجز
+          </h2>
+          <p id="bookingHeroSubtitle" class="arabic-editorial-quote text-base sm:text-lg text-ivoryPearl/90">
+            أدخل اسمك ورقم هاتفك وتاريخ التصوير لإرسال طلب الحجز مباشرة إلى الاستوديو عبر واتساب.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <!-- Booking Form (7 Cols) -->
+          <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="lg:col-span-7 glass-luxury-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="labelClientName" for="clientName" class="block text-xs sm:text-sm font-bold text-ivoryPearl mb-2">
+                  الاسم *
+                </label>
+                <input
+                  id="clientName"
+                  name="clientName"
+                  type="text"
+                  required
+                  placeholder="اكتب اسمك الكامل"
+                  class="w-full rounded-xl bg-obsidian/70 border border-champagneGold/35 focus:border-champagneGold focus:outline-none px-4 py-3 text-sm text-ivoryPearl placeholder:text-ivoryPearl/40"
+                />
+              </div>
+
+              <div>
+                <label id="labelClientPhone" for="clientPhone" class="block text-xs sm:text-sm font-bold text-ivoryPearl mb-2">
+                  رقم الهاتف / واتساب *
+                </label>
+                <input
+                  id="clientPhone"
+                  name="clientPhone"
+                  type="tel"
+                  required
+                  dir="ltr"
+                  placeholder="010xxxxxxxx"
+                  class="w-full rounded-xl bg-obsidian/70 border border-champagneGold/35 focus:border-champagneGold focus:outline-none px-4 py-3 text-sm text-ivoryPearl placeholder:text-ivoryPearl/40 text-left"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="labelEventDate" for="eventDate" class="block text-xs sm:text-sm font-bold text-ivoryPearl mb-2">
+                  تاريخ التصوير *
+                </label>
+                <input
+                  id="eventDate"
+                  name="eventDate"
+                  type="date"
+                  required
+                  class="w-full rounded-xl bg-obsidian/70 border border-champagneGold/35 focus:border-champagneGold focus:outline-none px-4 py-3 text-sm text-ivoryPearl"
+                />
+              </div>
+
+              <div>
+                <label id="labelPackageSelect" for="packageSelect" class="block text-xs sm:text-sm font-bold text-ivoryPearl mb-2">
+                  الباقة المختارة
+                </label>
+                <select
+                  id="packageSelect"
+                  name="packageSelect"
+                  onchange="handlePackageDropdownChange(this.value)"
+                  class="w-full rounded-xl bg-obsidian/80 border border-champagneGold/35 focus:border-champagneGold focus:outline-none px-4 py-3 text-sm text-ivoryPearl"
+                >
+                  <option value="">— اختر باقة —</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label id="labelEventLocation" for="eventLocation" class="block text-xs sm:text-sm font-bold text-ivoryPearl mb-2">
+                مكان التصوير
+              </label>
+              <input
+                id="eventLocation"
+                name="eventLocation"
+                type="text"
+                placeholder="مثال: المنصورة — القاعة أو مكان التصوير"
+                class="w-full rounded-xl bg-obsidian/70 border border-champagneGold/35 focus:border-champagneGold focus:outline-none px-4 py-3 text-sm text-ivoryPearl placeholder:text-ivoryPearl/40"
+              />
+            </div>
+
+            <!-- Outside Mansoura Travel Toggle (+1000 EGP) on Page 4 -->
+            <div class="rounded-2xl bg-obsidian/60 border border-champagneGold/30 p-4">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input
+                  id="outsideMansouraCheckbox"
+                  type="checkbox"
+                  onchange="toggleOutsideMansoura(this.checked)"
+                  class="luxury-checkbox mt-0.5"
+                />
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="outsideMansouraTitle" class="text-sm font-extrabold text-ivoryPearl">
+                      انتقال خارج المنصورة
+                    </span>
+                    <span id="outsideMansouraBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-champagneGold/20 text-champagneGold border border-champagneGold/45">
+                      +1000 جنيه
+                    </span>
+                  </div>
+                  <p id="outsideMansouraDesc" class="text-xs text-ivoryPearl/75 mt-1 leading-relaxed">
+                    إضافة تكلفة انتقال خارج المنصورة بقيمة 1000 جنيه إلى إجمالي الحجز.
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            <div>
+              <label id="labelBookingNotes" for="bookingNotes" class="block text-xs sm:text-sm font-bold text-ivoryPearl mb-2">
+                ملاحظات إضافية
+              </label>
+              <textarea
+                id="bookingNotes"
+                name="bookingNotes"
+                rows="3"
+                placeholder="أي تفاصيل إضافية حول المواعيد أو الطلبات..."
+                class="w-full rounded-xl bg-obsidian/70 border border-champagneGold/35 focus:border-champagneGold focus:outline-none px-4 py-3 text-sm text-ivoryPearl placeholder:text-ivoryPearl/40"
+              ></textarea>
+            </div>
+
+            <!-- Agreement Confirmation -->
+            <div class="rounded-2xl bg-obsidian/60 border border-champagneGold/30 p-4">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input
+                  id="agreeTermsCheckbox"
+                  type="checkbox"
+                  required
+                  class="luxury-checkbox mt-0.5"
+                />
+                <span id="agreeTermsText" class="text-xs sm:text-sm text-ivoryPearl/95 leading-relaxed">
+                  أوافق على جميع بنود <button type="button" onclick="navigateToPage('home')" class="underline text-champagneGold font-bold hover:text-ivoryPearl">اتفاقية وشروط الحجز</button> الخاصة بـ MN3M STUDIO.
+                </span>
+              </label>
+            </div>
+
+            <!-- Status Alert Banner -->
+            <div id="bookingStatusBanner" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-bold border"></div>
+
+            <button
+              id="submitBookingBtn"
+              type="submit"
+              class="gold-cta-btn w-full py-4 rounded-2xl text-base flex items-center justify-center gap-2.5"
+            >
+              <span id="submitBookingLabel">إرسال طلب الحجز عبر واتساب</span>
+              <span>✦</span>
+            </button>
+          </form>
+
+          <!-- Live Cost & Selection Summary (5 Cols) — No live WhatsApp preview box -->
+          <div class="lg:col-span-5 glass-luxury-card rounded-3xl p-6 space-y-5">
+            <div class="border-b border-champagneGold/20 pb-3.5">
+              <span id="summaryEyebrow" class="text-xs font-extrabold tracking-[0.16em] text-champagneGold">ملخص الحجز</span>
+              <h3 id="summaryHeading" class="arabic-script-title text-2xl font-bold text-ivoryPearl mt-0.5">ملخص التكلفة والاختيارات</h3>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between gap-2 py-2 border-b border-champagneGold/15">
+                <span id="summaryPkgLabelTitle" class="text-ivoryPearl/80">الباقة:</span>
+                <span id="summaryPackageName" class="font-bold text-ivoryPearl text-end">غير محددة</span>
+              </div>
+
+              <div class="py-2 border-b border-champagneGold/15 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span id="summaryAddonsLabelTitle" class="text-ivoryPearl/80">الطباعة والخدمات الفردية:</span>
+                  <span id="summaryAddonsCount" class="text-xs font-bold text-champagneGold">0 خدمة</span>
+                </div>
+                <ul id="summaryAddonsList" class="text-xs text-ivoryPearl/90 space-y-1 pr-2">
+                  <li class="text-ivoryPearl/55">لا توجد خدمات إضافية مختارة</li>
+                </ul>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 py-2 border-b border-champagneGold/15">
+                <span id="summaryTravelLabelTitle" class="text-ivoryPearl/80">انتقال خارج المنصورة:</span>
+                <span id="summaryTravelFee" class="font-bold text-champagneGold">0 جنيه</span>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between">
+                <span id="summaryGrandTotalLabelTitle" class="text-base font-extrabold text-ivoryPearl">الإجمالي الكلي:</span>
+                <span id="summaryGrandTotal" class="text-xl sm:text-2xl font-extrabold text-champagneGold">0 جنيه</span>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="navigateToPage('packages')"
+                id="editPackageBtn"
+                class="flex-1 py-2.5 px-3 rounded-xl border border-champagneGold/35 text-xs font-bold text-ivoryPearl hover:border-champagneGold transition"
+              >
+                تعديل الباقة
+              </button>
+              <button
+                type="button"
+                onclick="navigateToPage('addons')"
+                id="editAddonsBtn"
+                class="flex-1 py-2.5 px-3 rounded-xl border border-champagneGold/35 text-xs font-bold text-ivoryPearl hover:border-champagneGold transition"
+              >
+                تعديل الخدمات
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-champagneGold/25 bg-obsidian/75 backdrop-blur-md py-6 px-4 sm:px-6 lg:px-10">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ivoryPearl/85">
+        <div id="footerSlogan" class="arabic-editorial-quote text-sm sm:text-base font-bold text-champagneGold">
+          MN3M PHOTOGRAPHER — نلتقط ما تراه العين.. ونحفظ ما يشعر به القلب.
+        </div>
+        <div id="footerRights" class="px-3.5 py-1 rounded-full border border-champagneGold/25 bg-obsidian/60">
+          MN3M STUDIO • جميع الحقوق محفوظة
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       BAKED ULTRAMSG CONFIGURATION
+       ========================================================================= */
+    const BAKED_CONFIG = {
+      phone: "201039846484",
+      instanceId: "instance198567",
+      token: "gluaxi2g5e9bgmnl",
+      pin: 1234,
+      clientLockedMode: true
+    };
+
+    const OUTSIDE_MANSOURA_FEE = 1000;
+
+    /* =========================================================================
+       BILINGUAL DICTIONARY (ARABIC / ENGLISH)
+       ========================================================================= */
+    const I18N = {
+      ar: {
+        htmlLang: "ar",
+        htmlDir: "rtl",
+        pageTitle: "MN3M STUDIO | MN3M PHOTOGRAPHER — نظام الحجز والباقات",
+        langToggleLabel: "English",
+        pianoOn: "البيانو: يعمل",
+        pianoMuted: "البيانو: مكتوم",
+        nav: {
+          home: "١. الرئيسية والاتفاقية",
+          packages: "٢. الباقات",
+          addons: "٣. الطباعة والخدمات الفردية",
+          booking: "٤. إتمام الحجز"
+        },
+        heroHeadline: "نلتقط ما تراه العين.. ونحفظ ما يشعر به القلب.",
+        heroSubcopy: "نوثق لحظات الزفاف والخطوبة وكتب الكتاب والسيشنات بأسلوب تصوير واضح ودقيق وطباعة تبقى حاضرة في كل ذكرى.",
+        agreementEyebrow: "اتفاقية الحجز",
+        agreementHeading: "اتفاقية وشروط الحجز",
+        agreementBadgeCount: "٨ بنود أساسية",
+        agreementFooterNote: "انتقل إلى صفحة الباقات لاختيار الباقة المناسبة لك ثم أضف خدمات الطباعة والخدمات الفردية.",
+        explorePackagesCtaText: "استعراض الباقات",
+        agreementRules: [
+          "يُعتمد الموعد رسمياً عند سداد عربون جدية الحجز المتفق عليه ولا يُحجز التاريخ قبله.",
+          "عربون الحجز غير مسترد في حال إلغاء الجلسة أو المناسبة من جانب العميل.",
+          "إمكانية تعديل التاريخ متاحة حسب جدول الاستوديو وبإشعار مسبق بوقت كافٍ.",
+          "يُستكمل باقي قيمة الباقة والخدمات المختارة بالكامل في يوم التصوير قبل بدء التغطية.",
+          "الالتزام بالجدول الزمني المتفق عليه ضروري للحفاظ على الإضاءة المناسبة واستكمال الفقرات.",
+          "تُسلّم الصور بعد الفرز والمعالجة الفنية والألوان ضمن المدة المقررة لكل باقة.",
+          "تحتفظ MN3M STUDIO بحقوق الملكية الفنية والعرض ضمن أعمال الاستوديو ما لم يُتفق على غير ذلك.",
+          "تُحتسب تكلفة الانتقال خارج المنصورة أو أي رسوم دخول مواقع خاصة وفق الخيارات المحددة."
+        ],
+        packagesEyebrow: "الباقات",
+        packagesHeroTitle: "صورتك النهارده.. حكايتك للأبد.",
+        packagesHeroSubtitle: "اختر من بين باقات VIP وباقات التصوير للزفاف والخطوبة وكتب الكتاب.",
+        vipEyebrow: "VIP",
+        vipHeading: "باقات VIP",
+        coreEyebrow: "الباقات الأساسية",
+        coreHeading: "باقات الزفاف والخطوبة وكتب الكتاب",
+        pkgBackHomeBtn: "الرئيسية والاتفاقية",
+        pkgSelectedCaption: "الباقة المختارة",
+        pkgNoSelection: "لم يتم اختيار باقة بعد",
+        pkgNextAddonsBtn: "الطباعة والخدمات الفردية",
+        packageSelectedBtn: "✓ تم اختيار الباقة",
+        packageSelectBtn: "اختيار الباقة",
+        packageDropdownPlaceholder: "— اختر باقة —",
+        toastPackageSelectedPrefix: "تم اختيار باقة ",
+        toastPackageSelectedSuffix: " — تم الانتقال إلى صفحة إتمام الحجز.",
+        packagesData: {
+          "vip-gold": {
+            badge: "VIP GOLD",
+            name: "VIP GOLD",
+            subtitle: "باقة VIP الذهبية الشاملة لتغطية زفاف متكاملة ومنظمة",
+            features: [
+              "تغطية شاملة ليوم الزفاف والسيشن بأعلى جودة",
+              "معالجة فنية متكاملة واختيار دقيق لأفضل الصور",
+              "ألبوم طباعة فاخر ومقتنيات مميزة",
+              "تسليم منظم وعالي الدقة"
+            ]
+          },
+          "vip-silver": {
+            badge: "VIP SILVER",
+            name: "VIP SILVER",
+            subtitle: "باقة VIP الفضية لتغطية متوازنة ومرنة",
+            features: [
+              "تغطية مميزة لفقرات اليوم الأساسية والسيشن",
+              "تعديل ألوان ومعالجة احترافية للصور المختارة",
+              "نسخة طباعة أنيقة ضمن محتويات الباقة",
+              "تسليم رقمي عالي الجودة"
+            ]
+          },
+          "full-day": {
+            badge: "FULL DAY",
+            name: "FULL DAY",
+            subtitle: "تغطية اليوم الكامل من التحضيرات حتى ختام الحفل",
+            features: [
+              "تغطية مستمرة طوال اليوم الرئيسي",
+              "توثيق اللحظات العائلية والرومانسية والاحتفالية",
+              "معالجة فنية متناسقة للصور المختارة",
+              "تسليم رقمي منظم"
+            ]
+          },
+          "package-2": {
+            badge: "PACKAGE 2",
+            name: "PACKAGE 2",
+            subtitle: "باقة متكاملة للزفاف أو الخطوبة",
+            features: [
+              "جلسة تصوير وتغطية للفقرات الأساسية",
+              "معالجة احترافية للصور المختارة",
+              "مناسبة للخطوبة أو حفلات الزفاف المحددة الوقت",
+              "تسليم رقمي عالي الدقة"
+            ]
+          },
+          "engagement-or-katb-ktab": {
+            badge: "ENGAGEMENT OR KATB KTAB",
+            name: "ENGAGEMENT OR KATB KTAB",
+            subtitle: "مخصصة لحفلات الخطوبة أو كتب الكتاب",
+            features: [
+              "توثيق لحظات عقد القران أو الخطوبة والعائلة",
+              "لقطات بورتريه وثنائية واضحة ومتوازنة",
+              "معالجة لونية للصور المختارة",
+              "تسليم رقمي جاهز للطباعة والمشاركة"
+            ]
+          },
+          "package-1": {
+            badge: "PACKAGE 1",
+            name: "PACKAGE 1",
+            subtitle: "باقة للسيشن أو المناسبات الخاصة",
+            features: [
+              "جلسة تصوير مركزة ومنظمة",
+              "اختيار ومعالجة احترافية للصور",
+              "مثالية للخطوبة أو المناسبات الخاصة",
+              "تسليم رقمي عالي الجودة"
+            ]
+          }
+        },
+        addonsEyebrow: "الطباعة والخدمات الفردية",
+        addonsHeroTitle: "الطباعة والخدمات الفردية",
+        addonsHeroSubtitle: "اختر خدمات الطباعة والألبومات والنسخ الرقمية أو التغطية الإعلامية الفردية لتُضاف مباشرة إلى الإجمالي.",
+        addonsBackPackagesBtn: "العودة للباقات",
+        addonsTotalCaption: "إجمالي الخدمات الفردية والطباعة",
+        addonsNextBookingBtn: "إتمام الحجز",
+        addonAddLabel: "إضافة",
+        addonAddedBtn: "✓ مضافة (إلغاء)",
+        addonAddBtn: "+ إضافة الخدمة",
+        addonsData: {
+          "soft-copy": {
+            title: "SOFT COPY",
+            subtitle: "نسخة رقمية إضافية كاملة للصور المعالجة عالية الدقة",
+            tag: "نسخة رقمية"
+          },
+          print: {
+            title: "PRINT",
+            subtitle: "طباعة فوتوغرافية وألبومات بخامات عالية الجودة",
+            tag: "طباعة وألبومات"
+          },
+          "media-coverage": {
+            title: "MEDIA COVERAGE",
+            subtitle: "تغطية إعلامية ولقطات متحركة مختارة لتوثيق أجواء المناسبة",
+            tag: "تغطية إعلامية"
+          }
+        },
+        bookingEyebrow: "إتمام الحجز",
+        bookingHeroTitle: "إتمام الحجز",
+        bookingHeroSubtitle: "أدخل اسمك ورقم هاتفك وتاريخ التصوير لإرسال طلب الحجز مباشرة إلى الاستوديو عبر واتساب.",
+        labelClientName: "الاسم *",
+        placeholderClientName: "اكتب اسمك الكامل",
+        labelClientPhone: "رقم الهاتف / واتساب *",
+        placeholderClientPhone: "010xxxxxxxx",
+        labelEventDate: "تاريخ التصوير *",
+        labelPackageSelect: "الباقة المختارة",
+        labelEventLocation: "مكان التصوير",
+        placeholderEventLocation: "مثال: المنصورة — القاعة أو مكان التصوير",
+        outsideMansouraTitle: "انتقال خارج المنصورة",
+        outsideMansouraBadge: "+1000 جنيه",
+        outsideMansouraDesc: "إضافة تكلفة انتقال خارج المنصورة بقيمة 1000 جنيه إلى إجمالي الحجز.",
+        labelBookingNotes: "ملاحظات إضافية",
+        placeholderBookingNotes: "أي تفاصيل إضافية حول المواعيد أو الطلبات...",
+        agreeTermsPrefix: "أوافق على جميع بنود ",
+        agreeTermsLink: "اتفاقية وشروط الحجز",
+        agreeTermsSuffix: " الخاصة بـ MN3M STUDIO.",
+        submitBookingLabel: "إرسال طلب الحجز عبر واتساب",
+        submittingBookingLabel: "جاري إرسال طلب الحجز...",
+        summaryEyebrow: "ملخص الحجز",
+        summaryHeading: "ملخص التكلفة والاختيارات",
+        summaryPkgLabelTitle: "الباقة:",
+        summaryUnspecifiedPkg: "غير محددة",
+        summaryAddonsLabelTitle: "الطباعة والخدمات الفردية:",
+        summaryServiceUnit: "خدمة",
+        summaryNoAddons: "لا توجد خدمات إضافية مختارة",
+        summaryTravelLabelTitle: "انتقال خارج المنصورة:",
+        summaryGrandTotalLabelTitle: "الإجمالي الكلي:",
+        editPackageBtn: "تعديل الباقة",
+        editAddonsBtn: "تعديل الخدمات",
+        footerSlogan: "MN3M PHOTOGRAPHER — نلتقط ما تراه العين.. ونحفظ ما يشعر به القلب.",
+        footerRights: "MN3M STUDIO • جميع الحقوق محفوظة",
+        currencySuffix: "جنيه",
+        errMissingFields: "يرجى إدخال الاسم ورقم الهاتف وتاريخ التصوير.",
+        errMissingAgreement: "يرجى الموافقة على بنود اتفاقية الحجز أولاً.",
+        errMissingSelection: "يرجى اختيار باقة أو إضافة خدمة طباعة / خدمة فردية واحدة على الأقل.",
+        msgBookingSuccess: "تم إرسال طلب الحجز بنجاح إلى واتساب الاستوديو! سنتواصل معك لتأكيد التفاصيل.",
+        msgBookingFailedPrefix: "تعذر إرسال الطلب: ",
+        msgBookingDefaultFail: "تعذر إتمام الإرسال حالياً.",
+        msgBookingNetworkError: "حدث خطأ في الاتصال أثناء إرسال طلب الحجز. يرجى المحاولة مرة أخرى."
+      },
+      en: {
+        htmlLang: "en",
+        htmlDir: "ltr",
+        pageTitle: "MN3M STUDIO | MN3M PHOTOGRAPHER — Session & Wedding Booking",
+        langToggleLabel: "العربية",
+        pianoOn: "Piano: Playing",
+        pianoMuted: "Piano: Muted",
+        nav: {
+          home: "1. Home & Agreement",
+          packages: "2. Packages",
+          addons: "3. Print & Individual Services",
+          booking: "4. Complete Booking"
+        },
+        heroHeadline: "Capturing what the eye sees.. preserving what the heart feels.",
+        heroSubcopy: "Documenting weddings, engagements, katb kitab ceremonies, and portrait sessions with composed framing, refined color grading, and timeless prints.",
+        agreementEyebrow: "BOOKING AGREEMENT",
+        agreementHeading: "Booking Agreement & Terms",
+        agreementBadgeCount: "8 Core Terms",
+        agreementFooterNote: "Proceed to Packages to choose your preferred collection, then add print and individual services.",
+        explorePackagesCtaText: "Explore Packages",
+        agreementRules: [
+          "Your date is officially confirmed only once the agreed booking deposit is received; dates are not held prior to payment.",
+          "Booking deposits are non-refundable in the event of a session or event cancellation initiated by the client.",
+          "Date rescheduling is subject to studio availability and requires advance notice with sufficient lead time.",
+          "The remaining balance for your selected package and services is settled in full on the shoot day before coverage begins.",
+          "Punctuality according to the agreed schedule is essential to preserve ideal light and complete every planned moment.",
+          "Edited photos are delivered after culling, artistic retouching, and color grading within each package's stated timeline.",
+          "MN3M STUDIO retains artistic copyright and portfolio showcase rights unless otherwise agreed in writing.",
+          "Travel outside Mansoura or private venue entry fees are calculated according to the selected options."
+        ],
+        packagesEyebrow: "PACKAGES",
+        packagesHeroTitle: "Your image today.. your story forever.",
+        packagesHeroSubtitle: "Select from our VIP collections and photography packages for weddings, engagements, and katb kitab.",
+        vipEyebrow: "VIP",
+        vipHeading: "VIP Packages",
+        coreEyebrow: "ESSENTIAL PACKAGES",
+        coreHeading: "Wedding, Engagement & Katb Kitab Packages",
+        pkgBackHomeBtn: "Home & Agreement",
+        pkgSelectedCaption: "Selected Package",
+        pkgNoSelection: "No package selected yet",
+        pkgNextAddonsBtn: "Print & Individual Services",
+        packageSelectedBtn: "✓ Package Selected",
+        packageSelectBtn: "Select Package",
+        packageDropdownPlaceholder: "— Select a package —",
+        toastPackageSelectedPrefix: "Selected ",
+        toastPackageSelectedSuffix: " — navigated to Complete Booking.",
+        packagesData: {
+          "vip-gold": {
+            badge: "VIP GOLD",
+            name: "VIP GOLD",
+            subtitle: "Comprehensive golden VIP collection for seamless, full-scale wedding coverage",
+            features: [
+              "Full wedding day and portrait session coverage in highest quality",
+              "Complete artistic editing and curated selection of top frames",
+              "Luxury printed album and signature keepsakes",
+              "Organized, high-resolution delivery"
+            ]
+          },
+          "vip-silver": {
+            badge: "VIP SILVER",
+            name: "VIP SILVER",
+            subtitle: "Balanced and flexible silver VIP coverage for key celebrations",
+            features: [
+              "Dedicated coverage of core celebration moments and portraits",
+              "Refined color grading and professional editing on selected images",
+              "Elegant print edition included within the package",
+              "High-resolution digital delivery"
+            ]
+          },
+          "full-day": {
+            badge: "FULL DAY",
+            name: "FULL DAY",
+            subtitle: "Full-day coverage from morning preparations through the evening finale",
+            features: [
+              "Continuous coverage throughout the main event day",
+              "Family, romantic, and celebration moments documented naturally",
+              "Consistent artistic color treatment across selected photos",
+              "Organized digital gallery delivery"
+            ]
+          },
+          "package-2": {
+            badge: "PACKAGE 2",
+            name: "PACKAGE 2",
+            subtitle: "Well-rounded package for weddings or engagement celebrations",
+            features: [
+              "Portrait session and coverage of essential event highlights",
+              "Professional editing on selected images",
+              "Suited for engagements or time-focused wedding events",
+              "High-resolution digital delivery"
+            ]
+          },
+          "engagement-or-katb-ktab": {
+            badge: "ENGAGEMENT OR KATB KTAB",
+            name: "ENGAGEMENT OR KATB KTAB",
+            subtitle: "Tailored for engagement celebrations or katb kitab ceremonies",
+            features: [
+              "Documenting katb kitab or engagement moments and family warmth",
+              "Clear, balanced couple and individual portraits",
+              "Cohesive color grading on selected photographs",
+              "Print- and share-ready digital delivery"
+            ]
+          },
+          "package-1": {
+            badge: "PACKAGE 1",
+            name: "PACKAGE 1",
+            subtitle: "Focused package for portrait sessions or intimate occasions",
+            features: [
+              "Streamlined, well-paced portrait session",
+              "Thoughtful curation and professional image editing",
+              "Ideal for engagements or special personal occasions",
+              "High-quality digital delivery"
+            ]
+          }
+        },
+        addonsEyebrow: "PRINT & INDIVIDUAL SERVICES",
+        addonsHeroTitle: "Print & Individual Services",
+        addonsHeroSubtitle: "Select print editions, albums, extra digital copies, or individual media coverage to add directly to your total.",
+        addonsBackPackagesBtn: "Back to Packages",
+        addonsTotalCaption: "Print & Individual Services Subtotal",
+        addonsNextBookingBtn: "Complete Booking",
+        addonAddLabel: "Add",
+        addonAddedBtn: "✓ Added (Remove)",
+        addonAddBtn: "+ Add Service",
+        addonsData: {
+          "soft-copy": {
+            title: "SOFT COPY",
+            subtitle: "Additional full digital copy of high-resolution edited photographs",
+            tag: "Digital Copy"
+          },
+          print: {
+            title: "PRINT",
+            subtitle: "Fine-art photo prints and albums crafted on archival materials",
+            tag: "Print & Albums"
+          },
+          "media-coverage": {
+            title: "MEDIA COVERAGE",
+            subtitle: "Individual media coverage and curated motion highlights of the occasion",
+            tag: "Media Coverage"
+          }
+        },
+        bookingEyebrow: "COMPLETE BOOKING",
+        bookingHeroTitle: "Complete Booking",
+        bookingHeroSubtitle: "Enter your name, phone number, and shoot date to send your booking request directly to the studio via WhatsApp.",
+        labelClientName: "Full Name *",
+        placeholderClientName: "Enter your full name",
+        labelClientPhone: "Phone / WhatsApp Number *",
+        placeholderClientPhone: "010xxxxxxxx",
+        labelEventDate: "Shoot Date *",
+        labelPackageSelect: "Selected Package",
+        labelEventLocation: "Shoot Location",
+        placeholderEventLocation: "e.g., Mansoura — Venue or session location",
+        outsideMansouraTitle: "Travel Outside Mansoura",
+        outsideMansouraBadge: "+1000 EGP",
+        outsideMansouraDesc: "Add out-of-Mansoura travel fee of 1000 EGP to your booking total.",
+        labelBookingNotes: "Additional Notes",
+        placeholderBookingNotes: "Any extra details regarding timing or requests...",
+        agreeTermsPrefix: "I agree to all terms of the ",
+        agreeTermsLink: "Booking Agreement & Terms",
+        agreeTermsSuffix: " of MN3M STUDIO.",
+        submitBookingLabel: "Send Booking Request via WhatsApp",
+        submittingBookingLabel: "Sending booking request...",
+        summaryEyebrow: "BOOKING SUMMARY",
+        summaryHeading: "Cost & Selection Summary",
+        summaryPkgLabelTitle: "Package:",
+        summaryUnspecifiedPkg: "Not selected",
+        summaryAddonsLabelTitle: "Print & Individual Services:",
+        summaryServiceUnit: "service(s)",
+        summaryNoAddons: "No additional services selected",
+        summaryTravelLabelTitle: "Travel Outside Mansoura:",
+        summaryGrandTotalLabelTitle: "Grand Total:",
+        editPackageBtn: "Edit Package",
+        editAddonsBtn: "Edit Services",
+        footerSlogan: "MN3M PHOTOGRAPHER — Capturing what the eye sees.. preserving what the heart feels.",
+        footerRights: "MN3M STUDIO • All Rights Reserved",
+        currencySuffix: "EGP",
+        errMissingFields: "Please enter your name, phone number, and shoot date.",
+        errMissingAgreement: "Please accept the booking agreement terms first.",
+        errMissingSelection: "Please select a package or at least one print/individual service.",
+        msgBookingSuccess: "Your booking request has been sent to the studio WhatsApp! We will contact you to confirm details.",
+        msgBookingFailedPrefix: "Unable to send request: ",
+        msgBookingDefaultFail: "Could not complete delivery right now.",
+        msgBookingNetworkError: "A connection error occurred while sending your booking request. Please try again."
+      }
+    };
+
+    /* =========================================================================
+       PACKAGES & ADD-ONS CATALOGS
+       ========================================================================= */
+    const PACKAGES_CATALOG = [
+      {
+        id: "vip-gold",
+        tier: "VIP",
+        badge: "VIP GOLD",
+        name: "VIP GOLD",
+        price: 15000,
+        subtitle: "باقة VIP الذهبية الشاملة لتغطية زفاف متكاملة ومنظمة",
+        features: [
+          "تغطية شاملة ليوم الزفاف والسيشن بأعلى جودة",
+          "معالجة فنية متكاملة واختيار دقيق لأفضل الصور",
+          "ألبوم طباعة فاخر ومقتنيات مميزة",
+          "تسليم منظم وعالي الدقة"
+        ]
+      },
+      {
+        id: "vip-silver",
+        tier: "VIP",
+        badge: "VIP SILVER",
+        name: "VIP SILVER",
+        price: 12000,
+        subtitle: "باقة VIP الفضية لتغطية متوازنة ومرنة",
+        features: [
+          "تغطية مميزة لفقرات اليوم الأساسية والسيشن",
+          "تعديل ألوان ومعالجة احترافية للصور المختارة",
+          "نسخة طباعة أنيقة ضمن محتويات الباقة",
+          "تسليم رقمي عالي الجودة"
+        ]
+      },
+      {
+        id: "full-day",
+        tier: "CORE",
+        badge: "FULL DAY",
+        name: "FULL DAY",
+        price: 9000,
+        subtitle: "تغطية اليوم الكامل من التحضيرات حتى ختام الحفل",
+        features: [
+          "تغطية مستمرة طوال اليوم الرئيسي",
+          "توثيق اللحظات العائلية والرومانسية والاحتفالية",
+          "معالجة فنية متناسقة للصور المختارة",
+          "تسليم رقمي منظم"
+        ]
+      },
+      {
+        id: "package-2",
+        tier: "CORE",
+        badge: "PACKAGE 2",
+        name: "PACKAGE 2",
+        price: 6500,
+        subtitle: "باقة متكاملة للزفاف أو الخطوبة",
+        features: [
+          "جلسة تصوير وتغطية للفقرات الأساسية",
+          "معالجة احترافية للصور المختارة",
+          "مناسبة للخطوبة أو حفلات الزفاف المحددة الوقت",
+          "تسليم رقمي عالي الدقة"
+        ]
+      },
+      {
+        id: "engagement-or-katb-ktab",
+        tier: "CORE",
+        badge: "ENGAGEMENT OR KATB KTAB",
+        name: "ENGAGEMENT OR KATB KTAB",
+        price: 5000,
+        subtitle: "مخصصة لحفلات الخطوبة أو كتب الكتاب",
+        features: [
+          "توثيق لحظات عقد القران أو الخطوبة والعائلة",
+          "لقطات بورتريه وثنائية واضحة ومتوازنة",
+          "معالجة لونية للصور المختارة",
+          "تسليم رقمي جاهز للطباعة والمشاركة"
+        ]
+      },
+      {
+        id: "package-1",
+        tier: "CORE",
+        badge: "PACKAGE 1",
+        name: "PACKAGE 1",
+        price: 4500,
+        subtitle: "باقة للسيشن أو المناسبات الخاصة",
+        features: [
+          "جلسة تصوير مركزة ومنظمة",
+          "اختيار ومعالجة احترافية للصور",
+          "مثالية للخطوبة أو المناسبات الخاصة",
+          "تسليم رقمي عالي الجودة"
+        ]
+      }
+    ];
+
+    const ADDONS_CATALOG = [
+      {
+        id: "soft-copy",
+        code: "SOFT COPY",
+        title: "SOFT COPY",
+        subtitle: "نسخة رقمية إضافية كاملة للصور المعالجة عالية الدقة",
+        price: 1200,
+        tag: "نسخة رقمية"
+      },
+      {
+        id: "print",
+        code: "PRINT",
+        title: "PRINT",
+        subtitle: "طباعة فوتوغرافية وألبومات بخامات عالية الجودة",
+        price: 2000,
+        tag: "طباعة وألبومات"
+      },
+      {
+        id: "media-coverage",
+        code: "MEDIA COVERAGE",
+        title: "MEDIA COVERAGE",
+        subtitle: "تغطية إعلامية ولقطات متحركة مختارة لتوثيق أجواء المناسبة",
+        price: 2500,
+        tag: "تغطية إعلامية"
+      }
+    ];
+
+    /* =========================================================================
+       9 BRIDAL & COUPLE SESSION FRAMES (./images/<id>.jpg + SVG FALLBACK)
+       ========================================================================= */
+    const BRIDAL_PHOTO_FRAMES = [
+      { id: "1000032108", scene: "garden-bench", palette: ["#8A5A3C", "#E8C9A8", "#3B4A2E", "#FAF6EE"] },
+      { id: "1000032107", scene: "emerald-arch", palette: ["#6E8F64", "#DFC9A6", "#2A2623", "#FAF6EE"] },
+      { id: "1000032106", scene: "couple-petals", palette: ["#3A2419", "#C88A65", "#9E2A2B", "#FAF6EE"] },
+      { id: "1000032105", scene: "veil-portrait", palette: ["#2B2118", "#B5793A", "#7A2E1D", "#FAF6EE"] },
+      { id: "1000032104", scene: "hall-celebration", palette: ["#D9C3A3", "#2A2421", "#6D8BA6", "#FAF6EE"] },
+      { id: "1000032103", scene: "velvet-bouquet", palette: ["#6E2620", "#C4A378", "#232528", "#FAF6EE"] },
+      { id: "1000032098", scene: "terracotta-studio", palette: ["#B85B35", "#6E472B", "#D89A6A", "#FAF6EE"] },
+      { id: "1000032096", scene: "floral-closeup", palette: ["#4A5D36", "#C97A5B", "#D94E41", "#FAF6EE"] },
+      { id: "1000032092", scene: "classic-car", palette: ["#A65A2A", "#5C3A24", "#7C9885", "#FAF6EE"] }
+    ];
+
+    function buildSceneSvgMarkup(frame, index) {
+      const [warm, mid, accent, ivory] = frame.palette;
+      const gradId = `g_${frame.id}_${index}`;
+      const glowId = `l_${frame.id}_${index}`;
+
+      let propsMarkup = "";
+      switch (frame.scene) {
+        case "garden-bench":
+          propsMarkup = `
+            <rect x="75" y="232" width="125" height="14" rx="6" fill="${accent}" opacity="0.78" />
+            <rect x="88" y="246" width="10" height="44" fill="${accent}" opacity="0.7" />
+            <rect x="178" y="246" width="10" height="44" fill="${accent}" opacity="0.7" />
+            <ellipse cx="148" cy="196" rx="22" ry="15" fill="${ivory}" opacity="0.88" />
+          `;
+          break;
+        case "couple-petals":
+          propsMarkup = `
+            <circle cx="120" cy="84" r="5" fill="${accent}" opacity="0.8" />
+            <circle cx="240" cy="112" r="6" fill="${ivory}" opacity="0.85" />
+            <circle cx="315" cy="76" r="5" fill="${accent}" opacity="0.75" />
+            <circle cx="275" cy="175" r="5" fill="${accent}" opacity="0.7" />
+          `;
+          break;
+        case "hall-celebration":
+          propsMarkup = `
+            <path d="M55,95 Q110,45 165,95 T275,95 T385,95" fill="none" stroke="${ivory}" stroke-width="5" opacity="0.45" />
+            <circle cx="110" cy="88" r="9" fill="${accent}" opacity="0.65" />
+            <circle cx="275" cy="88" r="9" fill="${ivory}" opacity="0.75" />
+          `;
+          break;
+        case "velvet-bouquet":
+          propsMarkup = `
+            <path d="M70,0 L70,360 M150,0 L150,360 M230,0 L230,360 M310,0 L310,360 M390,0 L390,360" stroke="${ivory}" stroke-width="2" opacity="0.16" />
+            <ellipse cx="295" cy="112" rx="34" ry="18" fill="${ivory}" opacity="0.92" />
+          `;
+          break;
+        case "veil-portrait":
+          propsMarkup = `
+            <path d="M210,72 Q265,68 295,155 Q315,220 300,295 L185,295 Q175,180 210,72 Z" fill="${ivory}" opacity="0.34" />
+            <rect x="65" y="75" width="90" height="210" rx="14" fill="none" stroke="${ivory}" stroke-width="3" opacity="0.28" />
+          `;
+          break;
+        case "emerald-arch":
+          propsMarkup = `
+            <path d="M150,310 L150,130 A90,90 0 0 1 330,130 L330,310 Z" fill="${accent}" opacity="0.68" />
+            <line x1="240" y1="40" x2="240" y2="310" stroke="${ivory}" stroke-width="3" opacity="0.35" />
+          `;
+          break;
+        case "terracotta-studio":
+          propsMarkup = `
+            <rect x="115" y="64" width="66" height="86" rx="4" fill="${ivory}" opacity="0.72" />
+            <rect x="207" y="64" width="66" height="86" rx="4" fill="${accent}" opacity="0.75" />
+            <rect x="299" y="64" width="66" height="86" rx="4" fill="${ivory}" opacity="0.72" />
+          `;
+          break;
+        case "floral-closeup":
+          propsMarkup = `
+            <ellipse cx="240" cy="285" rx="135" ry="68" fill="${ivory}" opacity="0.92" />
+            <circle cx="290" cy="255" r="32" fill="${accent}" opacity="0.85" />
+            <circle cx="185" cy="275" r="26" fill="#F2B8C6" opacity="0.82" />
+          `;
+          break;
+        case "classic-car":
+        default:
+          propsMarkup = `
+            <path d="M185,255 Q195,145 275,142 Q375,140 415,192 L435,258 Z" fill="${warm}" opacity="0.86" />
+            <circle cx="220" cy="256" r="34" fill="#181512" opacity="0.85" />
+            <circle cx="385" cy="256" r="34" fill="#181512" opacity="0.85" />
+          `;
+          break;
+      }
+
+      const figureMarkup =
+        index % 2 === 1
+          ? `
+            <circle cx="182" cy="112" r="24" fill="#2A221E" opacity="0.72" />
+            <path d="M142,320 Q152,162 182,144 Q212,162 222,320 Z" fill="#2A221E" opacity="0.72" />
+            <circle cx="242" cy="118" r="22" fill="${ivory}" opacity="0.92" />
+            <path d="M196,325 Q214,158 242,146 Q274,158 302,325 Z" fill="${ivory}" opacity="0.9" />
+          `
+          : `
+            <circle cx="235" cy="112" r="25" fill="${ivory}" opacity="0.92" />
+            <path d="M172,325 Q198,154 235,142 Q274,154 308,325 Z" fill="${ivory}" opacity="0.9" />
+          `;
+
+      return `
+        <svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${mid}" />
+              <stop offset="55%" stop-color="${warm}" />
+              <stop offset="100%" stop-color="${accent}" />
+            </linearGradient>
+            <radialGradient id="${glowId}" cx="70%" cy="25%" r="65%">
+              <stop offset="0%" stop-color="#FFF5DE" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="#0A0C0B" stop-opacity="0.28" />
+            </radialGradient>
+          </defs>
+          <rect width="480" height="360" fill="url(#${gradId})" />
+          ${propsMarkup}
+          ${figureMarkup}
+          <rect width="480" height="360" fill="url(#${glowId})" />
+          <rect x="10" y="10" width="460" height="340" rx="14" fill="none" stroke="${ivory}" stroke-opacity="0.22" stroke-width="2" />
+        </svg>
+      `;
+    }
+
+    function renderCinemaBackground() {
+      const track = document.getElementById("cinemaScrollTrack");
+      if (!track) return;
+
+      const repeated = [...BRIDAL_PHOTO_FRAMES, ...BRIDAL_PHOTO_FRAMES, ...BRIDAL_PHOTO_FRAMES];
+      track.innerHTML = repeated
+        .map((frame, idx) => {
+          const localImageSrc = `./images/${frame.id}.jpg`;
+          return `
+            <div class="bridal-bg-card" data-frame-id="${frame.id}">
+              ${buildSceneSvgMarkup(frame, idx)}
+              <img
+                src="${localImageSrc}"
+                alt=""
+                loading="lazy"
+                style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 22%; opacity:0; transition:opacity 0.35s ease;"
+                onload="this.style.opacity='0.96';"
+                onerror="this.remove();"
+              />
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      lang: "ar",
+      currentPage: "home",
+      selectedPackageId: "",
+      selectedAddonIds: new Set(),
+      outsideMansoura: false
+    };
+
+    /* =========================================================================
+       AUTO-PLAYING AMBIENT PIANO AUDIO & GENTLE PIANO CLICK CHIMES
+       ========================================================================= */
+    const PianoAudioEngine = (() => {
+      let audioCtx = null;
+      let masterGain = null;
+      let loopTimer = null;
+      let isMuted = false;
+      let isStarted = false;
+      let step = 0;
+
+      const progression = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 349.23],
+        [196.00, 246.94, 293.66, 392.00]
+      ];
+
+      function ensureContext() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            audioCtx = new AudioContextClass();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(isMuted ? 0.0 : 0.32, audioCtx.currentTime);
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playPianoNote(freq, duration = 2.2, velocity = 0.12, delay = 0) {
+        const ctx = ensureContext();
+        if (!ctx || !masterGain || isMuted) return;
+
+        try {
+          const now = ctx.currentTime + delay;
+          const noteGain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(Math.min(2400, freq * 4.0), now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 1.35), now + duration);
+
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(velocity, now + 0.025);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const harmonicGain = ctx.createGain();
+          harmonicGain.gain.setValueAtTime(0.16, now);
+
+          osc1.connect(filter);
+          osc2.connect(harmonicGain);
+          harmonicGain.connect(filter);
+          filter.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration + 0.05);
+          osc2.stop(now + duration + 0.05);
+        } catch (_) {}
+      }
+
+      function playAmbientStep() {
+        if (isMuted || !audioCtx || audioCtx.state !== "running") return;
+        const chordIdx = Math.floor(step / 4) % progression.length;
+        const noteIdx = step % 4;
+        const chord = progression[chordIdx];
+
+        if (noteIdx === 0) {
+          playPianoNote(chord[0] * 0.5, 3.6, 0.075, 0);
+        }
+        playPianoNote(chord[noteIdx], 2.4, 0.07, 0.02);
+        step++;
+      }
+
+      function startAmbient() {
+        ensureContext();
+        if (isStarted) return;
+        isStarted = true;
+        playAmbientStep();
+        loopTimer = setInterval(playAmbientStep, 1400);
+      }
+
+      function playClickChime(kind = "soft") {
+        startAmbient();
+        if (isMuted) return;
+        const notes =
+          kind === "select"
+            ? [523.25, 659.25]
+            : kind === "submit"
+              ? [523.25, 659.25, 783.99]
+              : [587.33];
+        notes.forEach((n, idx) => {
+          playPianoNote(n, 0.65, 0.085, idx * 0.07);
+        });
+      }
+
+      function setMuted(muteState) {
+        isMuted = Boolean(muteState);
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(isMuted ? 0.0 : 0.32, audioCtx.currentTime, 0.05);
+        }
+        updateToggleUI();
+      }
+
+      function toggleMute() {
+        startAmbient();
+        setMuted(!isMuted);
+        if (!isMuted) {
+          playClickChime("select");
+        }
+      }
+
+      function updateToggleUI() {
+        const iconEl = document.getElementById("pianoStatusIcon");
+        const labelEl = document.getElementById("pianoStatusLabel");
+        const dict = I18N[state.lang] || I18N.ar;
+        if (!iconEl || !labelEl) return;
+        if (isMuted) {
+          iconEl.textContent = "🔇";
+          labelEl.textContent = dict.pianoMuted;
+        } else {
+          iconEl.textContent = "🎹";
+          labelEl.textContent = dict.pianoOn;
+        }
+      }
+
+      return {
+        startAmbient,
+        playClickChime,
+        toggleMute,
+        updateToggleUI
+      };
+    })();
+
+    function togglePianoAudio() {
+      PianoAudioEngine.toggleMute();
+    }
+
+    /* =========================================================================
+       LANGUAGE, PAGE NAVIGATION & PACKAGE/ADD-ON SELECTION LOGIC
+       ========================================================================= */
+    function getDict() {
+      return I18N[state.lang] || I18N.ar;
+    }
+
+    function formatCurrency(amount) {
+      const dict = getDict();
+      return `${Number(amount || 0).toLocaleString("en-US")} ${dict.currencySuffix}`;
+    }
+
+    function applyLanguageUI() {
+      const dict = getDict();
+      const isEnglish = state.lang === "en";
+
+      document.documentElement.lang = dict.htmlLang;
+      document.documentElement.dir = dict.htmlDir;
+      document.body.dir = dict.htmlDir;
+      document.title = dict.pageTitle;
+
+      const langBtnLabel = document.getElementById("langToggleLabel");
+      if (langBtnLabel) langBtnLabel.textContent = dict.langToggleLabel;
+
+      document.querySelectorAll(".dir-arrow").forEach((el) => {
+        el.textContent = isEnglish ? "→" : "←";
+      });
+      document.querySelectorAll(".dir-arrow-back").forEach((el) => {
+        el.textContent = isEnglish ? "←" : "→";
+      });
+
+      document.querySelectorAll(".nav-pill").forEach((btn) => {
+        const key = btn.dataset.navPage;
+        if (key && dict.nav[key]) {
+          btn.textContent = dict.nav[key];
+        }
+      });
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      const heroHeadline = document.getElementById("heroHeadline");
+      if (heroHeadline) {
+        heroHeadline.textContent = dict.heroHeadline;
+        heroHeadline.className = isEnglish
+          ? "english-refined-title text-3xl sm:text-5xl font-bold text-ivoryPearl max-w-4xl mx-auto"
+          : "arabic-script-title text-2xl sm:text-4xl md:text-[2.65rem] font-bold text-ivoryPearl max-w-4xl mx-auto";
+      }
+
+      const heroSubcopy = document.getElementById("heroSubcopy");
+      if (heroSubcopy) {
+        heroSubcopy.textContent = dict.heroSubcopy;
+        heroSubcopy.className = isEnglish
+          ? "max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90 leading-relaxed"
+          : "arabic-editorial-quote max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90";
+      }
+
+      setText("agreementEyebrow", dict.agreementEyebrow);
+      const agreementHeading = document.getElementById("agreementHeading");
+      if (agreementHeading) {
+        agreementHeading.textContent = dict.agreementHeading;
+        agreementHeading.className = isEnglish
+          ? "english-refined-title text-2xl sm:text-4xl font-bold text-ivoryPearl mt-1"
+          : "arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1";
+      }
+      setText("agreementBadgeCount", dict.agreementBadgeCount);
+      setText("agreementFooterNote", dict.agreementFooterNote);
+      setText("explorePackagesCtaText", dict.explorePackagesCtaText);
+
+      setText("packagesEyebrow", dict.packagesEyebrow);
+      const packagesHeroTitle = document.getElementById("packagesHeroTitle");
+      if (packagesHeroTitle) {
+        packagesHeroTitle.textContent = dict.packagesHeroTitle;
+        packagesHeroTitle.className = isEnglish
+          ? "english-refined-title text-3xl sm:text-5xl font-bold text-ivoryPearl pt-1"
+          : "arabic-script-title text-3xl sm:text-5xl font-bold text-ivoryPearl pt-1";
+      }
+      const packagesHeroSubtitle = document.getElementById("packagesHeroSubtitle");
+      if (packagesHeroSubtitle) {
+        packagesHeroSubtitle.textContent = dict.packagesHeroSubtitle;
+        packagesHeroSubtitle.className = isEnglish
+          ? "max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90 leading-relaxed"
+          : "arabic-editorial-quote max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90";
+      }
+
+      setText("vipEyebrow", dict.vipEyebrow);
+      const vipHeading = document.getElementById("vipHeading");
+      if (vipHeading) {
+        vipHeading.textContent = dict.vipHeading;
+        vipHeading.className = isEnglish
+          ? "english-refined-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1"
+          : "arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1";
+      }
+
+      setText("coreEyebrow", dict.coreEyebrow);
+      const coreHeading = document.getElementById("coreHeading");
+      if (coreHeading) {
+        coreHeading.textContent = dict.coreHeading;
+        coreHeading.className = isEnglish
+          ? "english-refined-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1"
+          : "arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-1";
+      }
+
+      setText("pkgBackHomeBtn", dict.pkgBackHomeBtn);
+      setText("pkgSelectedCaption", dict.pkgSelectedCaption);
+      setText("pkgNextAddonsBtn", dict.pkgNextAddonsBtn);
+
+      setText("addonsEyebrow", dict.addonsEyebrow);
+      const addonsHeroTitle = document.getElementById("addonsHeroTitle");
+      if (addonsHeroTitle) {
+        addonsHeroTitle.textContent = dict.addonsHeroTitle;
+        addonsHeroTitle.className = isEnglish
+          ? "english-refined-title text-3xl sm:text-5xl font-bold text-ivoryPearl pt-1"
+          : "arabic-script-title text-3xl sm:text-4xl font-bold text-ivoryPearl pt-1";
+      }
+      const addonsHeroSubtitle = document.getElementById("addonsHeroSubtitle");
+      if (addonsHeroSubtitle) {
+        addonsHeroSubtitle.textContent = dict.addonsHeroSubtitle;
+        addonsHeroSubtitle.className = isEnglish
+          ? "max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90 leading-relaxed"
+          : "arabic-editorial-quote max-w-3xl mx-auto text-base sm:text-lg text-ivoryPearl/90";
+      }
+
+      setText("addonsOutsideMansouraTitle", dict.outsideMansouraTitle);
+      setText("addonsOutsideMansouraBadge", dict.outsideMansouraBadge);
+      setText("addonsOutsideMansouraDesc", dict.outsideMansouraDesc);
+
+      setText("addonsBackPackagesBtn", dict.addonsBackPackagesBtn);
+      setText("addonsTotalCaption", dict.addonsTotalCaption);
+      setText("addonsNextBookingBtn", dict.addonsNextBookingBtn);
+
+      setText("bookingEyebrow", dict.bookingEyebrow);
+      const bookingHeroTitle = document.getElementById("bookingHeroTitle");
+      if (bookingHeroTitle) {
+        bookingHeroTitle.textContent = dict.bookingHeroTitle;
+        bookingHeroTitle.className = isEnglish
+          ? "english-refined-title text-3xl sm:text-5xl font-bold text-ivoryPearl pt-1"
+          : "arabic-script-title text-3xl sm:text-4xl font-bold text-ivoryPearl pt-1";
+      }
+      const bookingHeroSubtitle = document.getElementById("bookingHeroSubtitle");
+      if (bookingHeroSubtitle) {
+        bookingHeroSubtitle.textContent = dict.bookingHeroSubtitle;
+        bookingHeroSubtitle.className = isEnglish
+          ? "text-base sm:text-lg text-ivoryPearl/90 leading-relaxed"
+          : "arabic-editorial-quote text-base sm:text-lg text-ivoryPearl/90";
+      }
+
+      setText("labelClientName", dict.labelClientName);
+      const nameInput = document.getElementById("clientName");
+      if (nameInput) nameInput.placeholder = dict.placeholderClientName;
+
+      setText("labelClientPhone", dict.labelClientPhone);
+      const phoneInput = document.getElementById("clientPhone");
+      if (phoneInput) phoneInput.placeholder = dict.placeholderClientPhone;
+
+      setText("labelEventDate", dict.labelEventDate);
+      setText("labelPackageSelect", dict.labelPackageSelect);
+      setText("labelEventLocation", dict.labelEventLocation);
+      const locInput = document.getElementById("eventLocation");
+      if (locInput) locInput.placeholder = dict.placeholderEventLocation;
+
+      setText("outsideMansouraTitle", dict.outsideMansouraTitle);
+      setText("outsideMansouraBadge", dict.outsideMansouraBadge);
+      setText("outsideMansouraDesc", dict.outsideMansouraDesc);
+
+      setText("labelBookingNotes", dict.labelBookingNotes);
+      const notesInput = document.getElementById("bookingNotes");
+      if (notesInput) notesInput.placeholder = dict.placeholderBookingNotes;
+
+      const agreeTermsEl = document.getElementById("agreeTermsText");
+      if (agreeTermsEl) {
+        agreeTermsEl.innerHTML = `${dict.agreeTermsPrefix}<button type="button" onclick="navigateToPage('home')" class="underline text-champagneGold font-bold hover:text-ivoryPearl">${dict.agreeTermsLink}</button>${dict.agreeTermsSuffix}`;
+      }
+
+      const submitBtn = document.getElementById("submitBookingBtn");
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.innerHTML = `<span id="submitBookingLabel">${dict.submitBookingLabel}</span><span>✦</span>`;
+      }
+
+      setText("summaryEyebrow", dict.summaryEyebrow);
+      const summaryHeading = document.getElementById("summaryHeading");
+      if (summaryHeading) {
+        summaryHeading.textContent = dict.summaryHeading;
+        summaryHeading.className = isEnglish
+          ? "english-refined-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-0.5"
+          : "arabic-script-title text-2xl sm:text-3xl font-bold text-ivoryPearl mt-0.5";
+      }
+      setText("summaryPkgLabelTitle", dict.summaryPkgLabelTitle);
+      setText("summaryAddonsLabelTitle", dict.summaryAddonsLabelTitle);
+      setText("summaryTravelLabelTitle", dict.summaryTravelLabelTitle);
+      setText("summaryGrandTotalLabelTitle", dict.summaryGrandTotalLabelTitle);
+      setText("editPackageBtn", dict.editPackageBtn);
+      setText("editAddonsBtn", dict.editAddonsBtn);
+
+      const footerSlogan = document.getElementById("footerSlogan");
+      if (footerSlogan) {
+        footerSlogan.textContent = dict.footerSlogan;
+        footerSlogan.className = isEnglish
+          ? "english-refined-title text-base sm:text-lg font-bold text-champagneGold"
+          : "arabic-editorial-quote text-sm sm:text-base font-bold text-champagneGold";
+      }
+      setText("footerRights", dict.footerRights);
+
+      PianoAudioEngine.updateToggleUI();
+      renderAgreementRules();
+      renderPackages();
+      renderAddons();
+      updateSummaryUI();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      applyLanguageUI();
+      PianoAudioEngine.playClickChime("select");
+    }
+
+    function renderAgreementRules() {
+      const listEl = document.getElementById("agreementRulesList");
+      if (!listEl) return;
+      const dict = getDict();
+      const arNumerals = ["١", "٢", "٣", "٤", "٥", "٦", "٧", "٨"];
+
+      listEl.innerHTML = dict.agreementRules
+        .map((rule, idx) => {
+          const badgeText = state.lang === "ar" ? arNumerals[idx] || idx + 1 : idx + 1;
+          return `
+            <li class="rounded-2xl bg-obsidian/55 border border-champagneGold/20 p-4 flex items-start gap-3">
+              <span class="w-7 h-7 rounded-full bg-champagneGold/20 border border-champagneGold/50 text-champagneGold font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${badgeText}</span>
+              <p class="text-ivoryPearl/95 leading-relaxed">${rule}</p>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    function navigateToPage(pageKey, playChime = true) {
+      const validPages = ["home", "packages", "addons", "booking"];
+      const targetPage = validPages.includes(pageKey) ? pageKey : "home";
+      state.currentPage = targetPage;
+
+      document.querySelectorAll(".page-view").forEach((section) => {
+        section.classList.toggle("is-active", section.id === `page-${targetPage}`);
+      });
+
+      document.querySelectorAll(".nav-pill").forEach((btn) => {
+        const isActive = btn.dataset.navPage === targetPage;
+        if (isActive) {
+          btn.classList.add("gold-cta-btn");
+          btn.classList.remove("border", "border-champagneGold/30", "text-ivoryPearl/90");
+        } else {
+          btn.classList.remove("gold-cta-btn");
+          btn.classList.add("border", "border-champagneGold/30", "text-ivoryPearl/90");
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (playChime) {
+        PianoAudioEngine.playClickChime("soft");
+      }
+    }
+
+    function renderPackages() {
+      const vipGrid = document.getElementById("vipPackagesGrid");
+      const coreGrid = document.getElementById("corePackagesGrid");
+      const selectEl = document.getElementById("packageSelect");
+
+      if (!vipGrid || !coreGrid || !selectEl) return;
+
+      const dict = getDict();
+      const vipItems = PACKAGES_CATALOG.filter((p) => p.tier === "VIP");
+      const coreItems = PACKAGES_CATALOG.filter((p) => p.tier !== "VIP");
+
+      const buildPackageCard = (pkg) => {
+        const localized = dict.packagesData[pkg.id] || pkg;
+        const isSelected = state.selectedPackageId === pkg.id;
+        const isVip = pkg.tier === "VIP";
+        return `
+          <article class="glass-luxury-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 ${isSelected ? "selected-card-ring" : ""}">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wider ${
+                  isVip
+                    ? "bg-champagneGold/25 text-champagneGold border border-champagneGold/60"
+                    : "bg-obsidian/65 text-champagneGold border border-champagneGold/30"
+                }">
+                  ${localized.badge || pkg.badge}
+                </span>
+                <span class="text-lg sm:text-xl font-extrabold text-champagneGold">
+                  ${formatCurrency(pkg.price)}
+                </span>
+              </div>
+
+              <div>
+                <h4 class="font-latin text-xl sm:text-2xl font-extrabold text-ivoryPearl">${localized.name || pkg.name}</h4>
+                <p class="text-xs sm:text-sm text-ivoryPearl/85 mt-1 leading-relaxed">${localized.subtitle || pkg.subtitle}</p>
+              </div>
+
+              <ul class="space-y-2.5 pt-2 border-t border-champagneGold/15 text-xs sm:text-sm text-ivoryPearl/90">
+                ${(localized.features || pkg.features)
+                  .map(
+                    (feat) => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-champagneGold font-bold mt-0.5">•</span>
+                    <span class="leading-relaxed">${feat}</span>
+                  </li>
+                `
+                  )
+                  .join("")}
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onclick="selectPackage('${pkg.id}', true)"
+              class="w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold transition flex items-center justify-center gap-2 ${
+                isSelected
+                  ? "gold-cta-btn"
+                  : "bg-obsidian/65 hover:bg-emeraldRoyal/80 text-champagneGold border border-champagneGold/45"
+              }"
+            >
+              <span>${isSelected ? dict.packageSelectedBtn : dict.packageSelectBtn}</span>
+            </button>
+          </article>
+        `;
+      };
+
+      vipGrid.innerHTML = vipItems.map(buildPackageCard).join("");
+      coreGrid.innerHTML = coreItems.map(buildPackageCard).join("");
+
+      const prevValue = state.selectedPackageId;
+      selectEl.innerHTML =
+        `<option value="">${dict.packageDropdownPlaceholder}</option>` +
+        PACKAGES_CATALOG.map((pkg) => {
+          const loc = dict.packagesData[pkg.id] || pkg;
+          return `<option value="${pkg.id}">${loc.name || pkg.name} (${formatCurrency(pkg.price)})</option>`;
+        }).join("");
+      selectEl.value = prevValue;
+    }
+
+    function renderAddons() {
+      const grid = document.getElementById("addonsGrid");
+      if (!grid) return;
+
+      const dict = getDict();
+      grid.innerHTML = ADDONS_CATALOG.map((addon) => {
+        const localized = dict.addonsData[addon.id] || addon;
+        const checked = state.selectedAddonIds.has(addon.id);
+        return `
+          <article class="glass-luxury-card rounded-3xl p-6 flex flex-col justify-between gap-5 ${checked ? "selected-card-ring" : ""}">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-obsidian/65 border border-champagneGold/30 text-champagneGold">
+                  ${localized.tag || addon.tag}
+                </span>
+                <span class="text-lg font-extrabold text-champagneGold">${formatCurrency(addon.price)}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <h3 class="font-latin text-xl font-extrabold text-ivoryPearl">${localized.title || addon.title}</h3>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    ${checked ? "checked" : ""}
+                    onchange="setAddonSelection('${addon.id}', this.checked, true)"
+                    class="luxury-checkbox"
+                    aria-label="${dict.addonAddLabel} ${localized.title || addon.title}"
+                  />
+                  <span class="text-xs font-bold text-ivoryPearl/90">${dict.addonAddLabel}</span>
+                </label>
+              </div>
+
+              <p class="text-xs sm:text-sm text-ivoryPearl/85 leading-relaxed">${localized.subtitle || addon.subtitle}</p>
+            </div>
+
+            <button
+              type="button"
+              onclick="setAddonSelection('${addon.id}', ${!checked}, true)"
+              class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                checked
+                  ? "gold-cta-btn"
+                  : "bg-obsidian/65 hover:bg-emeraldRoyal/80 text-champagneGold border border-champagneGold/40"
+              }"
+            >
+              ${checked ? dict.addonAddedBtn : dict.addonAddBtn}
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function selectPackage(packageId, navigateToBooking = true) {
+      state.selectedPackageId = packageId || "";
+      renderPackages();
+      updateSummaryUI();
+      PianoAudioEngine.playClickChime("select");
+
+      if (navigateToBooking && state.selectedPackageId) {
+        const dict = getDict();
+        const pkg = getSelectedPackageObj();
+        const localized = pkg ? dict.packagesData[pkg.id] || pkg : null;
+        const pkgTitle = localized ? localized.name || pkg.name : state.selectedPackageId;
+        navigateToPage("booking", false);
+        showBookingBanner(
+          "success",
+          `${dict.toastPackageSelectedPrefix}${pkgTitle} (${formatCurrency(pkg ? pkg.price : 0)})${dict.toastPackageSelectedSuffix}`
+        );
+      }
+    }
+
+    function handlePackageDropdownChange(packageId) {
+      state.selectedPackageId = packageId || "";
+      renderPackages();
+      updateSummaryUI();
+      PianoAudioEngine.playClickChime("select");
+    }
+
+    function setAddonSelection(addonId, isSelected, playChime = true) {
+      if (isSelected) {
+        state.selectedAddonIds.add(addonId);
+      } else {
+        state.selectedAddonIds.delete(addonId);
+      }
+      renderAddons();
+      updateSummaryUI();
+      if (playChime) {
+        PianoAudioEngine.playClickChime("select");
+      }
+    }
+
+    function toggleOutsideMansoura(checked) {
+      state.outsideMansoura = Boolean(checked);
+      const bookingCheckbox = document.getElementById("outsideMansouraCheckbox");
+      const addonsCheckbox = document.getElementById("addonsOutsideMansouraCheckbox");
+      if (bookingCheckbox && bookingCheckbox.checked !== state.outsideMansoura) {
+        bookingCheckbox.checked = state.outsideMansoura;
+      }
+      if (addonsCheckbox && addonsCheckbox.checked !== state.outsideMansoura) {
+        addonsCheckbox.checked = state.outsideMansoura;
+      }
+      updateSummaryUI();
+      PianoAudioEngine.playClickChime("select");
+    }
+
+    function getSelectedPackageObj() {
+      return PACKAGES_CATALOG.find((p) => p.id === state.selectedPackageId) || null;
+    }
+
+    function getSelectedAddonsList() {
+      return ADDONS_CATALOG.filter((a) => state.selectedAddonIds.has(a.id));
+    }
+
+    function calculateTotalAmount() {
+      const pkg = getSelectedPackageObj();
+      const addons = getSelectedAddonsList();
+      const pkgPrice = pkg ? pkg.price : 0;
+      const addonsPrice = addons.reduce((sum, item) => sum + item.price, 0);
+      const travelFee = state.outsideMansoura ? OUTSIDE_MANSOURA_FEE : 0;
+      return pkgPrice + addonsPrice + travelFee;
+    }
+
+    function updateSummaryUI() {
+      const dict = getDict();
+      const pkg = getSelectedPackageObj();
+      const addons = getSelectedAddonsList();
+      const total = calculateTotalAmount();
+
+      const pkgLocalized = pkg ? dict.packagesData[pkg.id] || pkg : null;
+      const pkgLabel = pkg
+        ? `${pkgLocalized.name || pkg.name} (${formatCurrency(pkg.price)})`
+        : dict.summaryUnspecifiedPkg;
+
+      const pkgPageLabel = document.getElementById("packagesPageSelectedLabel");
+      if (pkgPageLabel) {
+        pkgPageLabel.textContent = pkg
+          ? `${pkgLocalized.name || pkg.name} — ${formatCurrency(pkg.price)}`
+          : dict.pkgNoSelection;
+      }
+
+      const addonsSum = addons.reduce((acc, item) => acc + item.price, 0);
+      const addonsPageLabel = document.getElementById("addonsPageTotalLabel");
+      if (addonsPageLabel) {
+        addonsPageLabel.textContent = `${addons.length} ${dict.summaryServiceUnit} — ${formatCurrency(addonsSum)}`;
+      }
+
+      const summaryPkgEl = document.getElementById("summaryPackageName");
+      const summaryAddonsCountEl = document.getElementById("summaryAddonsCount");
+      const summaryAddonsListEl = document.getElementById("summaryAddonsList");
+      const summaryTravelEl = document.getElementById("summaryTravelFee");
+      const summaryTotalEl = document.getElementById("summaryGrandTotal");
+
+      if (summaryPkgEl) summaryPkgEl.textContent = pkgLabel;
+      if (summaryAddonsCountEl) summaryAddonsCountEl.textContent = `${addons.length} ${dict.summaryServiceUnit}`;
+      if (summaryAddonsListEl) {
+        if (addons.length === 0) {
+          summaryAddonsListEl.innerHTML = `<li class="text-ivoryPearl/55">${dict.summaryNoAddons}</li>`;
+        } else {
+          summaryAddonsListEl.innerHTML = addons
+            .map((item) => {
+              const loc = dict.addonsData[item.id] || item;
+              return `
+                <li class="flex items-center justify-between">
+                  <span>• ${loc.title || item.title}</span>
+                  <span class="text-champagneGold font-bold">${formatCurrency(item.price)}</span>
+                </li>
+              `;
+            })
+            .join("");
+        }
+      }
+      if (summaryTravelEl) {
+        summaryTravelEl.textContent = state.outsideMansoura
+          ? formatCurrency(OUTSIDE_MANSOURA_FEE)
+          : formatCurrency(0);
+      }
+      if (summaryTotalEl) {
+        summaryTotalEl.textContent = formatCurrency(total);
+      }
+    }
+
+    /* =========================================================================
+       BACKGROUND ULTRAMSG WHATSAPP SUBMISSION
+       ========================================================================= */
+    function formatEgpAmount(amount) {
+      return `${Number(amount || 0).toLocaleString("en-US")} جنيه`;
+    }
+
+    function normalizeMessageField(value, fallback = "لا يوجد") {
+      if (value === undefined || value === null) return fallback;
+      const cleaned = String(value).replace(/\s+/g, " ").trim();
+      return cleaned.length > 0 ? cleaned : fallback;
+    }
+
+    function buildStudioWhatsAppMessage(formData) {
+      const pkg = getSelectedPackageObj();
+      const addons = getSelectedAddonsList();
+      const pkgPrice = pkg ? pkg.price : 0;
+      const addonsPrice = addons.reduce((sum, item) => sum + item.price, 0);
+      const travelFee = state.outsideMansoura ? OUTSIDE_MANSOURA_FEE : 0;
+      const total = pkgPrice + addonsPrice + travelFee;
+
+      const clientName = normalizeMessageField(formData.name, "غير محدد");
+      const clientPhone = normalizeMessageField(formData.phone, "غير محدد");
+      const eventDate = normalizeMessageField(formData.eventDate, "غير محدد");
+      const locationLine = normalizeMessageField(formData.location, "غير محدد");
+      const notesLine = normalizeMessageField(formData.notes, "لا يوجد");
+
+      const pkgLine = pkg
+        ? `${normalizeMessageField(pkg.name || pkg.badge || pkg.id, "غير محدد")} (${formatEgpAmount(pkgPrice)})`
+        : "غير محدد";
+
+      const addonsSection =
+        addons.length > 0
+          ? addons
+              .map((a) => {
+                const addonTitle = normalizeMessageField(a.title || a.code || a.id, "خدمة");
+                return `   • ${addonTitle} — ${formatEgpAmount(a.price)}`;
+              })
+              .join("\n")
+          : "   • لا يوجد";
+
+      const travelZoneLabel = state.outsideMansoura
+        ? "خارج المنصورة"
+        : "داخل المنصورة";
+      const travelLine = state.outsideMansoura
+        ? `نعم (+${formatEgpAmount(OUTSIDE_MANSOURA_FEE)})`
+        : "لا (0 جنيه)";
+
+      return [
+        "✦ ═════ • ❖ • ═════ ✦",
+        "✦ *طلب حجز جديد — MN3M STUDIO* ✦",
+        "✦ ═════ • ❖ • ═════ ✦",
+        "📌 *بيانات العميل والتواصل:*",
+        `👤 *الاسم:* ${clientName}`,
+        `📱 *الهاتف / واتساب:* ${clientPhone}`,
+        "────────────────────",
+        "🗓️ *تفاصيل الجلسة والموقع:*",
+        `📅 *تاريخ التصوير:* ${eventDate}`,
+        `📍 *مكان التصوير:* ${locationLine}`,
+        `🗺️ *نطاق الانتقال:* ${travelZoneLabel}`,
+        `🚗 *خارج المنصورة:* ${travelLine}`,
+        "────────────────────",
+        "📦 *الباقة والخدمات المختارة:*",
+        `📦 *الباقة:* ${pkgLine}`,
+        `🖨️ *الطباعة والخدمات الفردية:*\n${addonsSection}`,
+        "────────────────────",
+        "💎 *الملخص المالي والملاحظات:*",
+        `▫️ *سعر الباقة:* ${formatEgpAmount(pkgPrice)}`,
+        `▫️ *إجمالي الطباعة والخدمات:* ${formatEgpAmount(addonsPrice)}`,
+        `▫️ *رسوم الانتقال:* ${formatEgpAmount(travelFee)}`,
+        `💰 *الإجمالي الكلي:* ${formatEgpAmount(total)}`,
+        `📝 *ملاحظات:* ${notesLine}`,
+        "━━━━━━━━━━━━━━━━━━━━",
+        "✅ *تمت الموافقة على بنود اتفاقية الحجز*",
+        "✦ ═════ • ❖ • ═════ ✦"
+      ].join("\n");
+    }
+
+    function showBookingBanner(type, message) {
+      const banner = document.getElementById("bookingStatusBanner");
+      if (!banner) return;
+      banner.classList.remove(
+        "hidden",
+        "bg-emerald-950/80",
+        "border-emerald-400/50",
+        "text-emerald-200",
+        "bg-rose-950/80",
+        "border-rose-400/50",
+        "text-rose-200"
+      );
+      if (type === "success") {
+        banner.classList.add("bg-emerald-950/80", "border-emerald-400/50", "text-emerald-200");
+      } else {
+        banner.classList.add("bg-rose-950/80", "border-rose-400/50", "text-rose-200");
+      }
+      banner.textContent = message;
+    }
+
+    async function handleBookingSubmit(event) {
+      event.preventDefault();
+      PianoAudioEngine.playClickChime("submit");
+
+      const dict = getDict();
+      const nameInput = document.getElementById("clientName");
+      const phoneInput = document.getElementById("clientPhone");
+      const dateInput = document.getElementById("eventDate");
+      const locationInput = document.getElementById("eventLocation");
+      const notesInput = document.getElementById("bookingNotes");
+      const agreeCheckbox = document.getElementById("agreeTermsCheckbox");
+      const submitBtn = document.getElementById("submitBookingBtn");
+
+      const name = nameInput ? nameInput.value.trim() : "";
+      const phone = phoneInput ? phoneInput.value.trim() : "";
+      const eventDate = dateInput ? dateInput.value.trim() : "";
+      const location = locationInput ? locationInput.value.trim() : "";
+      const notes = notesInput ? notesInput.value.trim() : "";
+
+      if (!name || !phone || !eventDate) {
+        showBookingBanner("error", dict.errMissingFields);
+        return;
+      }
+
+      if (!agreeCheckbox || !agreeCheckbox.checked) {
+        showBookingBanner("error", dict.errMissingAgreement);
+        return;
+      }
+
+      const pkg = getSelectedPackageObj();
+      const addons = getSelectedAddonsList();
+      if (!pkg && addons.length === 0) {
+        showBookingBanner("error", dict.errMissingSelection);
+        return;
+      }
+
+      const bodyText = buildStudioWhatsAppMessage({
+        name,
+        phone,
+        eventDate,
+        location,
+        notes
+      });
+
+      const url = `https://api.ultramsg.com/${BAKED_CONFIG.instanceId}/messages/chat`;
+      const params = new URLSearchParams({
+        token: BAKED_CONFIG.token,
+        to: BAKED_CONFIG.phone,
+        body: bodyText
+      });
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>${dict.submittingBookingLabel}</span>`;
+      }
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: params.toString()
+        });
+
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = null;
+        }
+
+        const isSent =
+          res.ok &&
+          (!data ||
+            data.error === undefined ||
+            data.error === null ||
+            data.error === false ||
+            data.sent === "true" ||
+            data.sent === true ||
+            Boolean(data.id));
+
+        if (isSent) {
+          showBookingBanner("success", dict.msgBookingSuccess);
+        } else {
+          const detail = data && data.error ? String(data.error) : dict.msgBookingDefaultFail;
+          showBookingBanner("error", `${dict.msgBookingFailedPrefix}${detail}`);
+        }
+      } catch (_) {
+        showBookingBanner("error", dict.msgBookingNetworkError);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span id="submitBookingLabel">${dict.submitBookingLabel}</span><span>✦</span>`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       INITIALIZATION & AMBIENT PIANO AUTO-START
+       ========================================================================= */
+    function handleFirstGestureUnlock() {
+      PianoAudioEngine.startAmbient();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCinemaBackground();
+      applyLanguageUI();
+      navigateToPage("home", false);
+
+      PianoAudioEngine.startAmbient();
+      window.addEventListener("pointerdown", handleFirstGestureUnlock, { passive: true });
+      window.addEventListener("keydown", handleFirstGestureUnlock, { passive: true });
+    });
+  </script>
+</body>
+</html>
